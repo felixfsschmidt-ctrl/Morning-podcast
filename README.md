@@ -4,14 +4,14 @@ Kerstin und Thorsten sprechen ein vorbereitetes deutsches Dialogskript. Piper l�
 
 ## Sofort testen
 
-Unter Actions → Morning Podcast → Run workflow auf main den Haken für Drive auslassen. Nach erfolgreichem Lauf steht die neutrale Demo drei Tage als öffentliches Artefakt bereit. Keine privaten Daten in demo.txt eintragen.
+Unter Actions → Morning Podcast → Run workflow auf main beide Haken auslassen. Nach erfolgreichem Lauf steht die neutrale Demo drei Tage als öffentliches Artefakt bereit. Keine privaten Daten in demo.txt eintragen.
 
 Für den lokalen Test Python 3.11, FFmpeg mit libmp3lame, curl, Bash und shasum installieren. Unter Ubuntu mit vorhandenem Python 3.11 etwa mit `sudo apt install ffmpeg curl libdigest-sha-perl python3.11-venv`. Auf macOS mit Homebrew `brew install python@3.11 ffmpeg`. Im Projektordner ausführen
 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt defusedxml==0.7.1
 python -m pip check
 bash models.sh
 python -m unittest
@@ -31,9 +31,21 @@ Der Download umfasst rund 126 MB. Bei Prüfsummenfehlern die Modelle vor einer �
 
 ## Betrieb
 
-Täglich um 05:45 Uhr Europe/Berlin einschließlich Feiertagen startet der Workflow auf dem Standardbranch. Sommerzeit wird automatisch berücksichtigt. GitHub kann Läufe verzögern oder Zeitpläne öffentlicher Repositories nach längerer Inaktivität deaktivieren. Actions muss aktiviert sein.
+GitHub Actions startet täglich um 05:08 Uhr in Europe/Berlin. Ein zweiter Lauf um 05:42 Uhr prüft den Ausgabeordner und produziert die Folge nur, wenn die Tages-MP3 fehlt. Das Ziel ist 06:20 Uhr einschließlich Wochenende und Zeitumstellung. Ein ausgeschalteter Mac hat keinen Einfluss. GitHub kann Läufe verzögern oder auslassen und Zeitpläne öffentlicher Repositories nach längerer Inaktivität deaktivieren. Actions muss aktiviert sein.
 
-Ziel ist die Bereitstellung bis 06:20 Uhr. Das ist bei Verzögerungen nicht garantiert. Die Erstellung der Skripte erfolgt separat. Vor dem Lauf eine UTF-8-Textdatei mit Berliner Tagesdatum im Format YYYY-MM-DD.txt hochladen, beispielsweise 2026-12-15.txt. Keine Google-Docs-Datei verwenden. Pro Zeile einen Beitrag schreiben, beide Rollen verwenden und etwa 850 bis 1100 Wörter anstreben. Beispiel für das Format
+### Automatische Folge
+
+Für den vollständigen manuellen Test nur „Cloud-Test“ markieren. Dieser Modus nutzt die fünf Secrets und schreibt Dateien mit dem Präfix Cloud-Test-, damit die reguläre Ausgabe erhalten bleibt. Der zeitgesteuerte Ablauf braucht keine Eingabe. In Drive liegen anschließend YYYY-MM-DD.txt und YYYY-MM-DD-Quellen.txt im Eingang sowie YYYY-MM-DD.mp3 in der Ausgabe. Reserviere diese Namen für die Automatik. Beim Wiederholen des Tests werden vorhandene gleichnamige Testdateien aktualisiert. Der Runner lädt alle drei Dateien zur Kontrolle erneut und vergleicht die Bytes.
+
+Die Redaktion läuft eigenständig auf einem Ubuntu-Runner. Sie wählt fünf Themen aus bis zu sieben Tage alten RSS- und Atom-Beiträgen von The Decoder, Heise, t3n, Bimmer Today, electrive und Elektroauto News. Neuere Meldungen, verschiedene Quellen und Themen zu KI-Agenten, BMW und Elektromobilität haben Vorrang. Der kurze Ladehinweis bezieht sich nur auf diese Feeds. Fehlende Treffer sagen nichts über die tatsächliche Zahl der Kundenprobleme aus. Die Auswahl kann vom separaten Chat-Briefing abweichen.
+
+Das quantisierte [Qwen-Modell](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF) schreibt den Dialog auf der CPU über einen temporären, nur lokal erreichbaren llama.cpp-Server. Es gibt keinen externen KI-Aufruf. Die Modellgewichte werden nach Prüfung der SHA-256-Summe zwischengespeichert. Auf dem Runner sind dafür etwa 2,1 GB Download beim ersten Start nötig. Die Recherche erhält keine Drive-Secrets. Nur öffentliche Feeds und Gewichte werden geladen. Automatische Zusammenfassungen können Fehler enthalten. Für wichtige Aussagen die Quellenliste prüfen.
+
+Bei zu wenigen Beiträgen, unbrauchbarem Dialog, fehlgeschlagenem Download oder zu großer Abweichung von der Ziellänge bricht der Lauf ab. In Actions die fehlgeschlagene Stufe prüfen. Zur manuellen Wiederholung eines geplanten Laufs „Re-run all jobs“ wählen.
+
+### Eigenes Skript
+
+Für eine manuelle Folge nur den Drive-Haken setzen. Vor dem Lauf eine UTF-8-Textdatei mit Berliner Tagesdatum im Format YYYY-MM-DD.txt hochladen, beispielsweise 2026-12-15.txt. Keine Google-Docs-Datei verwenden. Pro Zeile einen Beitrag schreiben, beide Rollen verwenden und etwa 850 bis 1100 Wörter anstreben. Beispiel für das Format
 
 ```text
 A: Guten Morgen und willkommen zum Spaziergang.
