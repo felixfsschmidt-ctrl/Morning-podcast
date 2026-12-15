@@ -1,5 +1,6 @@
 import os
 import sys
+import re
 from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -23,6 +24,22 @@ def save(headers, folder, name, mime, data):
     return check.content
 
 
+def split_document(data, day):
+    text = data.decode('utf-8-sig').strip().replace('\r', '')
+    stamp, _, body = text.partition('\n')
+    if stamp.strip() != day:
+        raise ValueError('Kein aktuelles Daily Brief im Eingang')
+    script, _, refs = body.partition('---QUELLEN---')
+    urls = [x.strip() for x in refs.splitlines() if x.strip()]
+    if len(set(urls)) != 5 or len(urls) != 5 or not all(
+            re.fullmatch(r'https?://\S+', x) for x in urls):
+        raise ValueError('Erwarte fünf Quellen')
+    lines = [x.strip() for x in script.splitlines() if x.strip()]
+    if not lines or any(not re.match(r'^[AB]:\s*\S', x) for x in lines):
+        raise ValueError('Dialogformat prüfen')
+    return '\n'.join(lines).encode(), '\n'.join(urls).encode()
+
+
 def run():
     token = request('POST', 'https://oauth2.googleapis.com/token', data={
         'client_id': os.environ['CLIENT_ID'], 'client_secret': os.environ['CLIENT_SECRET'],
@@ -30,7 +47,7 @@ def run():
     }).json()['access_token']
     headers = {'Authorization': 'Bearer ' + token}
     day = datetime.now(ZoneInfo('Europe/Berlin')).date().isoformat()
-    name = ('Cloud-Test-' if os.getenv('GITHUB_EVENT_NAME') == 'workflow_dispatch' else '') + day
+    name = ('Brief-Test-' if os.getenv('GITHUB_EVENT_NAME') == 'workflow_dispatch' else '') + day
     src, dst = os.environ['INPUT_FOLDER'], os.environ['OUTPUT_FOLDER']
     if find(headers, dst, name + '.mp3') and os.getenv('GITHUB_EVENT_NAME') == 'schedule':
         print('Folge vorhanden')
@@ -39,9 +56,16 @@ def run():
         with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
             print('needed=true', file=output)
         return
-    script = save(headers, src, name + '.txt', 'text/plain', Path('work/script.txt').read_bytes())
-    save(headers, src, name + '-Quellen.txt', 'text/plain', Path('work/sources.txt').read_bytes())
+    doc = find(headers, src, 'Daily Brief – Podcast')
+    if not doc:
+        raise ValueError('Übergabedokument fehlt')
+    data = request('GET', API + '/' + doc + '/export', headers=headers,
+                   params={'mimeType': 'text/plain'}).content
+    script, refs = split_document(data, day)
+    script = save(headers, src, name + '.txt', 'text/plain', script)
+    save(headers, src, name + '-Quellen.txt', 'text/plain', refs)
     print('Skript und Quellen verifiziert')
+    Path('work').mkdir(exist_ok=True)
     path = Path('work/output.mp3')
     render(script.decode('utf8'), path)
     save(headers, dst, name + '.mp3', 'audio/mpeg', path.read_bytes())

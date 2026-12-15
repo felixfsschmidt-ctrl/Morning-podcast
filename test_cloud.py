@@ -1,32 +1,24 @@
 import unittest
-from datetime import datetime, timezone
 from unittest.mock import patch, Mock
 
-from brief import parse, select, FEEDS
-from cloud import save
+from cloud import save, split_document
 
 
 class CloudTests(unittest.TestCase):
-    def test_feed_filter(self):
-        item = """<item><title>KI und Mobilität</title>
-        <link>https://the-decoder.de/news</link>
-        <description>Das ist eine längere Meldung über die neuesten Entwicklungen im Bereich Software.</description>
-        <pubDate>Tue, 15 Dec 2026 12:00:00 +0000</pubDate></item>"""
-        now = datetime(2026, 12, 16, tzinfo=timezone.utc)
-        data = '<rss>' + item + item.replace('15 Dec', '01 Dec') + item.replace(
-            'the-decoder.de', 'example.com') + '</rss>'
-        self.assertEqual(len(list(parse('The Decoder', data, now))), 1)
+    def setUp(self):
+        self.data = ('2026-12-15\nA: Hallo\nB: Guten Morgen\n---QUELLEN---\n' +
+                     '\n'.join(f'https://example.org/{i}' for i in range(5))).encode()
 
-    def test_topics(self):
-        items = [dict(title=name, key=name.lower(), source=source,
-                      date=datetime.now(timezone.utc), url=name)
-                 for source, name in zip(FEEDS, ['KI Agenten', 'OpenAI Test', 'BMW',
-                                                'Batterie', 'Elektroauto', 'BMW Ladefehler My BMW'])]
-        stories, issue = select(items + items)
-        self.assertEqual(len(set(x['url'] for x in stories)), 5)
-        self.assertEqual(issue['title'], 'BMW Ladefehler My BMW')
+    def test_only_dialog_is_spoken(self):
+        script, refs = split_document(self.data, '2026-12-15')
+        self.assertEqual(script, b'A: Hallo\nB: Guten Morgen')
+        self.assertEqual(len(refs.splitlines()), 5)
+
+    def test_stale_or_incomplete(self):
         with self.assertRaises(ValueError):
-            select(items[:3])
+            split_document(self.data, '2026-12-16')
+        with self.assertRaises(ValueError):
+            split_document(self.data.split(b'---')[0], '2026-12-15')
 
     @patch('cloud.find', return_value='id')
     @patch('cloud.request')

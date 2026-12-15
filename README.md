@@ -1,6 +1,6 @@
 # Morgenpodcast
 
-Kerstin und Thorsten sprechen ein vorbereitetes deutsches Dialogskript. Piper läuft lokal auf dem Runner. FFmpeg normalisiert die Lautheit und erzeugt eine Mono-MP3 mit 96 kbit/s. Es werden keine kostenpflichtigen Sprach- oder Textdienste verwendet. Drive-Speicher und Actions-Kontingente beachten.
+Kerstin und Thorsten sprechen ein vorbereitetes deutsches Dialogskript. Piper läuft lokal auf dem Runner. FFmpeg normalisiert die Lautheit und erzeugt eine Mono-MP3 mit 128 kbit/s. Es werden keine kostenpflichtigen Sprach- oder Textdienste verwendet. Drive-Speicher und Actions-Kontingente beachten.
 
 ## Sofort testen
 
@@ -11,7 +11,7 @@ Für den lokalen Test Python 3.11, FFmpeg mit libmp3lame, curl, Bash und shasum 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt defusedxml==0.7.1
+python -m pip install -r requirements.txt
 python -m pip check
 bash models.sh
 python -m unittest
@@ -19,7 +19,7 @@ python podcast.py
 ffmpeg -v error -xerror -i outputs/demo.mp3 -f null -
 ```
 
-Der Download umfasst rund 126 MB. Bei Prüfsummenfehlern die Modelle vor einer Änderung der Hashes prüfen. Vor Weiterverwendung die Modellkarten für [Kerstin](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/kerstin/low) und [Thorsten](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/low) beachten.
+Der Download umfasst rund 173 MB. Bei Prüfsummenfehlern die Modelle vor einer Änderung der Hashes prüfen. Vor Weiterverwendung die Modellkarten für [Kerstin](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/kerstin/medium) und [Thorsten](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high) beachten.
 
 ## Google Drive einmal einrichten
 
@@ -31,17 +31,15 @@ Der Download umfasst rund 126 MB. Bei Prüfsummenfehlern die Modelle vor einer �
 
 ## Betrieb
 
-GitHub Actions startet täglich um 05:08 Uhr in Europe/Berlin. Ein zweiter Lauf um 05:42 Uhr prüft den Ausgabeordner und produziert die Folge nur, wenn die Tages-MP3 fehlt. Das Ziel ist 06:20 Uhr einschließlich Wochenende und Zeitumstellung. Ein ausgeschalteter Mac hat keinen Einfluss. GitHub kann Läufe verzögern oder auslassen und Zeitpläne öffentlicher Repositories nach längerer Inaktivität deaktivieren. Actions muss aktiviert sein.
+### Vom ChatGPT Daily Brief zur MP3
 
-### Automatische Folge
+Im privaten Eingangsordner ein natives Google-Dokument namens „Daily Brief – Podcast“ anlegen. Nur dieses Dokument als tägliche Übergabe nutzen. Im ChatGPT-Konto mit verbundenem Google Drive die bestehende Briefing-Aufgabe täglich um 04:45 Uhr Europe/Berlin ausführen. Die Aufgabe benötigt Schreibzugriff auf das Dokument. Folgenden Auftrag mit dem privaten Dokumentlink in der Aufgabe ergänzen. Den Link nicht ins Repository schreiben.
 
-Für den vollständigen manuellen Test nur „Cloud-Test“ markieren. Dieser Modus nutzt die fünf Secrets und schreibt Dateien mit dem Präfix Cloud-Test-, damit die reguläre Ausgabe erhalten bleibt. Der zeitgesteuerte Ablauf braucht keine Eingabe. In Drive liegen anschließend YYYY-MM-DD.txt und YYYY-MM-DD-Quellen.txt im Eingang sowie YYYY-MM-DD.mp3 in der Ausgabe. Reserviere diese Namen für die Automatik. Beim Wiederholen des Tests werden vorhandene gleichnamige Testdateien aktualisiert. Der Runner lädt alle drei Dateien zur Kontrolle erneut und vergleicht die Bytes.
+> Erstelle im selben Lauf einen individuellen deutschen Hördialog zu denselben fünf Meldungen mit identischen Quellen in derselben Reihenfolge. Keine Standardfragen, Textbausteine oder erfundenen Details. Insgesamt 900 bis 1000 Wörter, zwei Stimmen, wechselnd A: und B: am Zeilenanfang. Am Ende nur ein Satz mit höchstens 25 Wörtern zu digitalen BMW-Ladeproblemen. Ersetze den Inhalt des privaten Übergabedokuments über Google Docs. Erste Zeile ist das heutige Berliner Datum YYYY-MM-DD. Danach folgen ausschließlich die Sprecherzeilen, dann eine eigene Zeile mit ---QUELLEN--- und genau fünf Zeilen mit je einer vollständigen Quell-URL. Kontrolliere das Ergebnis.
 
-Die Redaktion läuft eigenständig auf einem Ubuntu-Runner. Sie wählt fünf Themen aus bis zu sieben Tage alten RSS- und Atom-Beiträgen von The Decoder, Heise, t3n, Bimmer Today, electrive und Elektroauto News. Neuere Meldungen, verschiedene Quellen und Themen zu KI-Agenten, BMW und Elektromobilität haben Vorrang. Der kurze Ladehinweis bezieht sich nur auf diese Feeds. Fehlende Treffer sagen nichts über die tatsächliche Zahl der Kundenprobleme aus. Die Auswahl kann vom separaten Chat-Briefing abweichen.
+GitHub Actions prüft täglich um 05:08, 05:32 und 05:52 Uhr in Europe/Berlin die Ausgabe. Eine vorhandene Tages-MP3 beendet den jeweiligen Lauf. Die Verarbeitung akzeptiert nur ein aktuelles Dokument mit fünf Quellen. Bei fehlendem Dokument oder veraltetem Datum schlägt der Versuch sichtbar fehl. Es gibt keine Ersatzmeldungen. Das Ziel ist 06:20 Uhr. Verzögerungen oder Ausfälle bei ChatGPT, Drive oder GitHub können die Bereitstellung verhindern. GitHub kann Zeitpläne öffentlicher Repositories nach längerer Inaktivität deaktivieren.
 
-Die Redaktion übernimmt die jeweilige Schlagzeile und, sofern geeignet, einen kurzen einleitenden Satz mit Quellenangabe. Der Dialog ergänzt thematisch ausgewählte, vorformulierte Praxisbeispiele und Fragen. Diese können sich über mehrere Folgen wiederholen. Kein externes Sprachmodell und keine kostenpflichtige Schnittstelle werden benötigt. Die Recherche erhält keine Drive-Secrets. Für wichtige Aussagen die Quellenliste prüfen.
-
-Bei zu wenigen Beiträgen, fehlgeschlagenem Download oder zu großer Abweichung von der Ziellänge bricht der Lauf ab. In Actions die fehlgeschlagene Stufe prüfen. Zur manuellen Wiederholung eines geplanten Laufs „Re-run all jobs“ wählen.
+Nur „Cloud-Test“ markieren, um das aktuelle Dokument mit dem Präfix Brief-Test- zu verarbeiten. Die tägliche Ausgabe bleibt dabei erhalten. In Drive liegen anschließend YYYY-MM-DD.txt und YYYY-MM-DD-Quellen.txt im Eingang sowie YYYY-MM-DD.mp3 in der Ausgabe. Der Runner lädt alle drei Dateien zur Kontrolle erneut und vergleicht die Bytes. Piper nutzt Kerstin Medium und Thorsten High mit 22,05 kHz. Die MP3 wird nach Sprachfilterung und Lautheitsnormalisierung mit 44,1 kHz kodiert.
 
 ### Eigenes Skript
 
