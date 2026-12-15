@@ -1,10 +1,14 @@
 name: Morning Podcast
 on:
   schedule:
-    - cron: '45 5 * * *'
+    - cron: '8,42 5 * * *'
       timezone: Europe/Berlin
   workflow_dispatch:
     inputs:
+      cloud:
+        description: Cloud-Test mit Recherche, Skript und MP3 in Drive
+        type: boolean
+        default: false
       drive:
         description: Heutiges Drive-Skript verwenden und MP3 in Drive speichern
         type: boolean
@@ -24,20 +28,19 @@ jobs:
         with:
           python-version: '3.11'
       - run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
           python -m pip install -r requirements.txt
           python -m pip check
           bash models.sh
-      - if: github.event_name == 'workflow_dispatch' && !inputs.drive
+      - if: github.event_name == 'workflow_dispatch' && !inputs.drive && !inputs.cloud
         run: python podcast.py
-      - if: github.event_name == 'workflow_dispatch' && !inputs.drive
+      - if: github.event_name == 'workflow_dispatch' && !inputs.drive && !inputs.cloud
         uses: actions/upload-artifact@v4
         with:
           name: demo
           path: outputs/demo.mp3
           retention-days: 3
-      - if: github.event_name == 'schedule' || inputs.drive
+      - if: inputs.drive && !inputs.cloud
         env:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}
           CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
@@ -45,3 +48,31 @@ jobs:
           INPUT_FOLDER: ${{ secrets.INPUT_FOLDER }}
           OUTPUT_FOLDER: ${{ secrets.OUTPUT_FOLDER }}
         run: python drive.py
+
+      - name: Tagesfolge prüfen
+        id: check
+        if: github.event_name == 'schedule' || inputs.cloud
+        env:
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
+          INPUT_FOLDER: ${{ secrets.INPUT_FOLDER }}
+          OUTPUT_FOLDER: ${{ secrets.OUTPUT_FOLDER }}
+        run: python cloud.py --check
+      - uses: actions/cache@v4
+        if: steps.check.outputs.needed == 'true'
+        with:
+          path: work/brief.gguf
+          key: qwen25-3b-626b4a66
+      - name: Recherche und Skript
+        if: steps.check.outputs.needed == 'true'
+        run: bash prepare.sh
+      - name: Drive, Piper und MP3-Prüfung
+        if: steps.check.outputs.needed == 'true'
+        env:
+          CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
+          INPUT_FOLDER: ${{ secrets.INPUT_FOLDER }}
+          OUTPUT_FOLDER: ${{ secrets.OUTPUT_FOLDER }}
+        run: python -u cloud.py
