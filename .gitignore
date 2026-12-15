@@ -1,0 +1,13 @@
+.venv/
+work/
+outputs/
+models/
+__pycache__/
+*.mp3
+*.wav
+*.json
+.env*
+*.txt
+!demo.txt
+!requirements.txt
+.DS_Store
