@@ -1,5 +1,6 @@
 import os
 import sys
+import time
 import re
 from pathlib import Path
 from datetime import datetime
@@ -47,7 +48,8 @@ def run():
     }).json()['access_token']
     headers = {'Authorization': 'Bearer ' + token}
     day = datetime.now(ZoneInfo('Europe/Berlin')).date().isoformat()
-    name = ('Brief-Test-' if os.getenv('GITHUB_EVENT_NAME') == 'workflow_dispatch' else '') + day
+    manual = os.getenv('GITHUB_EVENT_NAME') == 'workflow_dispatch'
+    name = f"Brief-Test-{os.getenv('GITHUB_RUN_ID', 'local')}-{day}" if manual else day
     src, dst = os.environ['INPUT_FOLDER'], os.environ['OUTPUT_FOLDER']
     if find(headers, dst, name + '.mp3') and os.getenv('GITHUB_EVENT_NAME') == 'schedule':
         print('Folge vorhanden')
@@ -59,6 +61,21 @@ def run():
     doc = find(headers, src, 'Daily Brief – Podcast')
     if not doc:
         raise ValueError('Übergabedokument fehlt')
+    # A full test must use a document edited after the requested cutoff.
+    cutoff = os.getenv('BRIEF_AFTER', '').strip() if manual else ''
+    if cutoff:
+        stamp = datetime.fromisoformat(cutoff)
+        if stamp.tzinfo is None:
+            raise ValueError('Zeitzone fehlt')
+        for _ in range(30):
+            info = request('GET', API + '/' + doc, headers=headers,
+                           params={'fields': 'modifiedTime'}).json()
+            if datetime.fromisoformat(info['modifiedTime']) > stamp:
+                print('Neues Briefing erkannt')
+                break
+            time.sleep(20)
+        else:
+            raise ValueError('Keine neue Dokumentversion innerhalb von zehn Minuten')
     data = request('GET', API + '/' + doc + '/export', headers=headers,
                    params={'mimeType': 'text/plain'}).content
     script, refs = split_document(data, day)

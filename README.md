@@ -39,7 +39,7 @@ Im privaten Eingangsordner ein natives Google-Dokument namens „Daily Brief –
 
 GitHub Actions prüft täglich um 05:08 und 05:32 Uhr in Europe/Berlin die Ausgabe. Eine vorhandene Tages-MP3 beendet den jeweiligen Lauf. Die Verarbeitung akzeptiert nur ein aktuelles Dokument mit fünf Quellen. Bei fehlendem Dokument oder veraltetem Datum schlägt der Versuch sichtbar fehl. Es gibt keine Ersatzmeldungen. Das Ziel ist 06:20 Uhr. Verzögerungen oder Ausfälle bei ChatGPT, Drive oder GitHub können die Bereitstellung verhindern. GitHub kann Zeitpläne öffentlicher Repositories nach längerer Inaktivität deaktivieren.
 
-Nur „Cloud-Test“ markieren, um das aktuelle Dokument mit dem Präfix Brief-Test- zu verarbeiten. Die tägliche Ausgabe bleibt dabei erhalten. In Drive liegen anschließend YYYY-MM-DD.txt und YYYY-MM-DD-Quellen.txt im Eingang sowie YYYY-MM-DD.mp3 in der Ausgabe. Der Runner lädt alle drei Dateien zur Kontrolle erneut und vergleicht die Bytes. Qwen3-TTS erzeugt Mono-Audio mit 24 kHz. Die MP3 wird nach Sprachfilterung und Lautheitsnormalisierung mit 44,1 kHz kodiert.
+Nur „Cloud-Test“ markieren, um das aktuelle Dokument mit dem Präfix Brief-Test- und der GitHub-Lauf-ID zu verarbeiten. Optional einen ISO-Zeitpunkt mit Zeitzone eingeben. Dann wartet der Runner bis zu zehn Minuten auf eine neuere Dokumentversion. Die tägliche Ausgabe bleibt dabei erhalten. In Drive liegen anschließend YYYY-MM-DD.txt und YYYY-MM-DD-Quellen.txt im Eingang sowie YYYY-MM-DD.mp3 in der Ausgabe. Der Runner lädt alle drei Dateien zur Kontrolle erneut und vergleicht die Bytes. Qwen3-TTS erzeugt Mono-Audio mit 24 kHz. Die MP3 wird nach Sprachfilterung und Lautheitsnormalisierung mit 44,1 kHz kodiert.
 
 ### Eigenes Skript
 
