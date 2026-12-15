@@ -59,11 +59,6 @@ jobs:
           INPUT_FOLDER: ${{ secrets.INPUT_FOLDER }}
           OUTPUT_FOLDER: ${{ secrets.OUTPUT_FOLDER }}
         run: python cloud.py --check
-      - uses: actions/cache@v4
-        if: steps.check.outputs.needed == 'true'
-        with:
-          path: work/brief.gguf
-          key: qwen25-3b-626b4a66
       - name: Recherche und Skript
         if: steps.check.outputs.needed == 'true'
         run: bash prepare.sh
