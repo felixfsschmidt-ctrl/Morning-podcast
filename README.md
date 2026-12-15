@@ -31,9 +31,9 @@ Der Download umfasst rund 126 MB. Bei Prüfsummenfehlern die Modelle vor einer �
 
 ## Betrieb
 
-Montag bis Freitag um 07:10 Uhr Europe/Berlin einschließlich Feiertagen startet der Workflow auf dem Standardbranch. Sommerzeit wird automatisch berücksichtigt. GitHub kann Läufe verzögern oder Zeitpläne öffentlicher Repositories nach längerer Inaktivität deaktivieren. Actions muss aktiviert sein.
+Täglich um 05:45 Uhr Europe/Berlin einschließlich Feiertagen startet der Workflow auf dem Standardbranch. Sommerzeit wird automatisch berücksichtigt. GitHub kann Läufe verzögern oder Zeitpläne öffentlicher Repositories nach längerer Inaktivität deaktivieren. Actions muss aktiviert sein.
 
-Vor dem Lauf eine UTF-8-Textdatei mit Berliner Tagesdatum im Format YYYY-MM-DD.txt hochladen, beispielsweise 2026-12-15.txt. Keine Google-Docs-Datei verwenden. Pro Zeile einen Beitrag schreiben, beide Rollen verwenden und etwa 850 bis 1100 Wörter anstreben. Beispiel für das Format
+Ziel ist die Bereitstellung bis 06:20 Uhr. Das ist bei Verzögerungen nicht garantiert. Die Erstellung der Skripte erfolgt separat. Vor dem Lauf eine UTF-8-Textdatei mit Berliner Tagesdatum im Format YYYY-MM-DD.txt hochladen, beispielsweise 2026-12-15.txt. Keine Google-Docs-Datei verwenden. Pro Zeile einen Beitrag schreiben, beide Rollen verwenden und etwa 850 bis 1100 Wörter anstreben. Beispiel für das Format
 
 ```text
 A: Guten Morgen und willkommen zum Spaziergang.
@@ -43,3 +43,14 @@ B: Heute hören wir uns auf dem Marktplatz um.
 Zum ersten vollständigen Test demo.txt mit Tagesdatum in Drive hochladen und den manuellen Lauf mit Drive-Haken starten. Die Datei YYYY-MM-DD.mp3 erscheint im Ausgabeordner. Wiederholungen ersetzen die gleichnamige Datei. Drive-Audio wird ausschließlich in Drive veröffentlicht. Es gibt keinen automatischen Ersatz für fehlende Skripte.
 
 Bei fehlenden oder doppelten Namen die Ordner prüfen. Bei HTTP 400 oder 401 OAuth-Freigabe und Refresh-Token erneuern, bei 403 Rechte und Kontingent prüfen. Bei zu kurzen oder langen Folgen Textmenge anpassen. Die Tempoanpassung ist auf den Faktor 0,8 bis 1,2 begrenzt. Nur fertige Dateien zwischen 300 und 480 Sekunden werden hochgeladen.
+
+
+## Datenschutz
+
+Morning Podcast ist eine private Anwendung für das eigene Google-Konto. Die OAuth-Berechtigung umfasst das gesamte Drive einschließlich Schreib- und Löschrechten. Der Workflow sucht im konfigurierten Eingang nach dem datierten Text, liest ihn und erstellt oder aktualisiert die Tagesdatei im Ausgabeordner. Die App löscht keine Drive-Dateien. Die Sprachsynthese erfolgt auf einem temporären GitHub-Actions-Runner. Google Drive speichert Skript und Audio bis zur manuellen Löschung. Die OAuth-Zugangsdaten liegen als GitHub Actions Secrets vor. Der Workflow veröffentlicht nur die neutrale Demo als Artefakt. Technische Laufdaten sind in den öffentlichen Actions-Protokollen sichtbar. Keine vertraulichen Inhalte oder Zugangsdaten in Skripte schreiben.
+
+Die Daten dienen nur der Podcast-Erzeugung. Der Zugriff lässt sich unter [Google-Kontoverbindungen](https://myaccount.google.com/connections) widerrufen. Zum Entfernen der gespeicherten Daten die Dateien in Drive und die Secrets im Repository löschen. Kontakt über die Supportadresse auf dem Google-Zustimmungsbildschirm.
+
+## Nutzung
+
+Für den privaten Eigengebrauch mit eigenen oder zur Verarbeitung freigegebenen Texten. Der Betrieb setzt ein eigenes Google-Konto und ein kontrolliertes GitHub-Repository voraus. Die Bereitstellungszeit hängt von den beteiligten Diensten ab.
