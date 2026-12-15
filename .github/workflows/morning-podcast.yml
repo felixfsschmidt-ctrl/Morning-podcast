@@ -9,6 +9,10 @@ on:
         description: Cloud-Test mit ChatGPT Daily Brief und MP3 in Drive
         type: boolean
         default: false
+      after:
+        description: Optional auf Briefing nach ISO-Zeit warten (z.B. 2026-01-01T04:30:00+01:00)
+        type: string
+        required: false
       drive:
         description: Heutiges Drive-Skript verwenden und MP3 in Drive speichern
         type: boolean
@@ -72,4 +76,5 @@ jobs:
           REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
           INPUT_FOLDER: ${{ secrets.INPUT_FOLDER }}
           OUTPUT_FOLDER: ${{ secrets.OUTPUT_FOLDER }}
+          BRIEF_AFTER: ${{ inputs.after }}
         run: python -u cloud.py
