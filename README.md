@@ -1,12 +1,12 @@
 # Morgenpodcast
 
-Kerstin und Thorsten sprechen ein vorbereitetes deutsches Dialogskript. Piper läuft lokal auf dem Runner. FFmpeg normalisiert die Lautheit und erzeugt eine Mono-MP3 mit 128 kbit/s. Es werden keine kostenpflichtigen Sprach- oder Textdienste verwendet. Drive-Speicher und Actions-Kontingente beachten.
+Serena und Ryan sprechen den deutschen Dialog mit Qwen3-TTS auf der CPU des GitHub-Runners. FFmpeg normalisiert die Lautheit und erzeugt eine Mono-MP3 mit 128 kbit/s. Es werden keine kostenpflichtigen Sprach- oder Textdienste verwendet. Drive-Speicher und Actions-Kontingente beachten.
 
 ## Sofort testen
 
 Unter Actions → Morning Podcast → Run workflow auf main beide Haken auslassen. Nach erfolgreichem Lauf steht die neutrale Demo drei Tage als öffentliches Artefakt bereit. Keine privaten Daten in demo.txt eintragen.
 
-Für den lokalen Test Python 3.11, FFmpeg mit libmp3lame, curl, Bash und shasum installieren. Unter Ubuntu mit vorhandenem Python 3.11 etwa mit `sudo apt install ffmpeg curl libdigest-sha-perl python3.11-venv`. Auf macOS mit Homebrew `brew install python@3.11 ffmpeg`. Im Projektordner ausführen
+Für den lokalen Test Python 3.11, FFmpeg mit libmp3lame, curl, Bash, shasum, Make und einen C-Compiler installieren. Unter Ubuntu mit vorhandenem Python 3.11 etwa mit `sudo apt install ffmpeg curl libdigest-sha-perl build-essential libopenblas-dev python3.11-venv`. Auf macOS die Xcode Command Line Tools installieren und mit Homebrew `brew install python@3.11 ffmpeg`. Im Projektordner ausführen
 
 ```bash
 python3.11 -m venv .venv
@@ -19,7 +19,7 @@ python podcast.py
 ffmpeg -v error -xerror -i outputs/demo.mp3 -f null -
 ```
 
-Der Download umfasst rund 173 MB. Bei Prüfsummenfehlern die Modelle vor einer Änderung der Hashes prüfen. Vor Weiterverwendung die Modellkarten für [Kerstin](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/kerstin/medium) und [Thorsten](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high) beachten.
+Der erste Download umfasst etwa 2,5 GB. Modelle und Build-Dateien gehören nicht ins Repository. Das Skript models.sh lädt eine festgelegte Revision des [Qwen3-TTS 0.6B CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice) und baut die [C-Implementierung](https://github.com/gabriele-mastrapasqua/qwen3-tts/tree/ef339be58a778b062e1c14382347964552eae007). Beide Gewichtedateien werden gegen voices.sha256 geprüft. Unter Linux wird OpenBLAS verwendet, auf macOS Accelerate. Auf GitHub wird nur der Modellordner zwischengespeichert. Die Testfolge kann auf einer CPU mehrere Minuten Rechenzeit benötigen.
 
 ## Google Drive einmal einrichten
 
@@ -33,13 +33,13 @@ Der Download umfasst rund 173 MB. Bei Prüfsummenfehlern die Modelle vor einer �
 
 ### Vom ChatGPT Daily Brief zur MP3
 
-Im privaten Eingangsordner ein natives Google-Dokument namens „Daily Brief – Podcast“ anlegen. Nur dieses Dokument als tägliche Übergabe nutzen. Im ChatGPT-Konto mit verbundenem Google Drive die bestehende Briefing-Aufgabe täglich um 04:45 Uhr Europe/Berlin ausführen. Die Aufgabe benötigt Schreibzugriff auf das Dokument. Folgenden Auftrag mit dem privaten Dokumentlink in der Aufgabe ergänzen. Den Link nicht ins Repository schreiben.
+Im privaten Eingangsordner ein natives Google-Dokument namens „Daily Brief – Podcast“ anlegen. Nur dieses Dokument als tägliche Übergabe nutzen. Im ChatGPT-Konto mit verbundenem Google Drive die bestehende Briefing-Aufgabe täglich um 04:45 Uhr Europe/Berlin ausführen. Die Aufgabe benötigt Schreibzugriff auf das Dokument. Folgenden Auftrag mit dem privaten Dokumentlink in der Aufgabe ergänzen. Den Link nicht ins Repository schreiben. Die Freigabe für geplante Schreibzugriffe muss im ChatGPT-Konto aktiv sein. Meldet ChatGPT eine erforderliche Nutzeraktion, in der ursprünglichen Aufgabe die Freigabe überprüfen und den Status kontrollieren. Bei einer fehlenden Übergabe kann der vollständige Hördialog aus dem Chat mitsamt Datum und Quellen in das Dokument kopiert werden.
 
-> Erstelle im selben Lauf einen individuellen deutschen Hördialog zu denselben fünf Meldungen mit identischen Quellen in derselben Reihenfolge. Keine Standardfragen, Textbausteine oder erfundenen Details. Insgesamt 900 bis 1000 Wörter, zwei Stimmen, wechselnd A: und B: am Zeilenanfang. Am Ende nur ein Satz mit höchstens 25 Wörtern zu digitalen BMW-Ladeproblemen. Ersetze den Inhalt des privaten Übergabedokuments über Google Docs. Erste Zeile ist das heutige Berliner Datum YYYY-MM-DD. Danach folgen ausschließlich die Sprecherzeilen, dann eine eigene Zeile mit ---QUELLEN--- und genau fünf Zeilen mit je einer vollständigen Quell-URL. Kontrolliere das Ergebnis.
+> Erstelle im selben Lauf einen individuellen deutschen Hördialog zu denselben fünf Meldungen mit identischen Quellen in derselben Reihenfolge. Keine Standardfragen, Textbausteine oder erfundenen Details. Insgesamt 850 bis 900 Wörter, zwei Stimmen, wechselnd A: und B: am Zeilenanfang. Am Ende nur ein Satz mit höchstens 25 Wörtern zu digitalen BMW-Ladeproblemen. Ersetze den Inhalt des privaten Übergabedokuments über Google Docs. Erste Zeile ist das heutige Berliner Datum YYYY-MM-DD. Danach folgen ausschließlich die Sprecherzeilen, dann eine eigene Zeile mit ---QUELLEN--- und genau fünf Zeilen mit je einer vollständigen Quell-URL. Kontrolliere das Ergebnis.
 
-GitHub Actions prüft täglich um 05:08, 05:32 und 05:52 Uhr in Europe/Berlin die Ausgabe. Eine vorhandene Tages-MP3 beendet den jeweiligen Lauf. Die Verarbeitung akzeptiert nur ein aktuelles Dokument mit fünf Quellen. Bei fehlendem Dokument oder veraltetem Datum schlägt der Versuch sichtbar fehl. Es gibt keine Ersatzmeldungen. Das Ziel ist 06:20 Uhr. Verzögerungen oder Ausfälle bei ChatGPT, Drive oder GitHub können die Bereitstellung verhindern. GitHub kann Zeitpläne öffentlicher Repositories nach längerer Inaktivität deaktivieren.
+GitHub Actions prüft täglich um 05:08 und 05:32 Uhr in Europe/Berlin die Ausgabe. Eine vorhandene Tages-MP3 beendet den jeweiligen Lauf. Die Verarbeitung akzeptiert nur ein aktuelles Dokument mit fünf Quellen. Bei fehlendem Dokument oder veraltetem Datum schlägt der Versuch sichtbar fehl. Es gibt keine Ersatzmeldungen. Das Ziel ist 06:20 Uhr. Verzögerungen oder Ausfälle bei ChatGPT, Drive oder GitHub können die Bereitstellung verhindern. GitHub kann Zeitpläne öffentlicher Repositories nach längerer Inaktivität deaktivieren.
 
-Nur „Cloud-Test“ markieren, um das aktuelle Dokument mit dem Präfix Brief-Test- zu verarbeiten. Die tägliche Ausgabe bleibt dabei erhalten. In Drive liegen anschließend YYYY-MM-DD.txt und YYYY-MM-DD-Quellen.txt im Eingang sowie YYYY-MM-DD.mp3 in der Ausgabe. Der Runner lädt alle drei Dateien zur Kontrolle erneut und vergleicht die Bytes. Piper nutzt Kerstin Medium und Thorsten High mit 22,05 kHz. Die MP3 wird nach Sprachfilterung und Lautheitsnormalisierung mit 44,1 kHz kodiert.
+Nur „Cloud-Test“ markieren, um das aktuelle Dokument mit dem Präfix Brief-Test- zu verarbeiten. Die tägliche Ausgabe bleibt dabei erhalten. In Drive liegen anschließend YYYY-MM-DD.txt und YYYY-MM-DD-Quellen.txt im Eingang sowie YYYY-MM-DD.mp3 in der Ausgabe. Der Runner lädt alle drei Dateien zur Kontrolle erneut und vergleicht die Bytes. Qwen3-TTS erzeugt Mono-Audio mit 24 kHz. Die MP3 wird nach Sprachfilterung und Lautheitsnormalisierung mit 44,1 kHz kodiert.
 
 ### Eigenes Skript
 
@@ -52,7 +52,7 @@ B: Heute hören wir uns auf dem Marktplatz um.
 
 Zum ersten vollständigen Test demo.txt mit Tagesdatum in Drive hochladen und den manuellen Lauf mit Drive-Haken starten. Die Datei YYYY-MM-DD.mp3 erscheint im Ausgabeordner. Wiederholungen ersetzen die gleichnamige Datei. Drive-Audio wird ausschließlich in Drive veröffentlicht. Es gibt keinen automatischen Ersatz für fehlende Skripte.
 
-Bei fehlenden oder doppelten Namen die Ordner prüfen. Bei HTTP 400 oder 401 OAuth-Freigabe und Refresh-Token erneuern, bei 403 Rechte und Kontingent prüfen. Bei zu kurzen oder langen Folgen Textmenge anpassen. Die Tempoanpassung ist auf den Faktor 0,8 bis 1,2 begrenzt. Nur fertige Dateien zwischen 300 und 480 Sekunden werden hochgeladen.
+Bei fehlenden oder doppelten Namen die Ordner prüfen. Bei HTTP 400 oder 401 OAuth-Freigabe und Refresh-Token erneuern, bei 403 Rechte und Kontingent prüfen. Bei zu kurzen oder langen Folgen Textmenge anpassen. Die Tempoanpassung ist auf den Faktor 0,8 bis 1,32 begrenzt. Nur fertige Dateien zwischen 300 und 480 Sekunden werden hochgeladen.
 
 
 ## Datenschutz
