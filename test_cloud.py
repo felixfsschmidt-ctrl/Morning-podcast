@@ -14,6 +14,11 @@ class CloudTests(unittest.TestCase):
         self.assertEqual(script, b'A: Hallo\nB: Guten Morgen')
         self.assertEqual(len(refs.splitlines()), 5)
 
+    def test_archive(self):
+        combined = self.data + b'\n---ENDE---\n\n' + self.data.replace(b'Hallo', b'Alt')
+        self.assertEqual(split_document(combined, '2026-12-15'),
+                         split_document(self.data, '2026-12-15'))
+
     def test_stale_or_incomplete(self):
         with self.assertRaises(ValueError):
             split_document(self.data, '2026-12-16')

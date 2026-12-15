@@ -27,6 +27,7 @@ def save(headers, folder, name, mime, data):
 
 def split_document(data, day):
     text = data.decode('utf-8-sig').strip().replace('\r', '')
+    text = text.partition('---ENDE---')[0].strip()
     stamp, _, body = text.partition('\n')
     if stamp.strip() != day:
         raise ValueError('Kein aktuelles Daily Brief im Eingang')
