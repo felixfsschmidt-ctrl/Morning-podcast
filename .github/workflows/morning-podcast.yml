@@ -1,7 +1,7 @@
 name: Morning Podcast
 on:
   schedule:
-    - cron: '8,32,52 5 * * *'
+    - cron: '8,32 5 * * *'
       timezone: Europe/Berlin
   workflow_dispatch:
     inputs:
@@ -19,7 +19,7 @@ concurrency: morning-podcast
 jobs:
   podcast:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,10 +28,15 @@ jobs:
         with:
           python-version: '3.11'
       - run: |
-          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libopenblas-dev
           python -m pip install -r requirements.txt
           python -m pip check
-          bash models.sh
+      - uses: actions/cache@v4
+        with:
+          path: models/qwen
+          key: qwen3-tts-85e237c1
+      - run: bash models.sh
       - if: github.event_name == 'workflow_dispatch' && !inputs.drive && !inputs.cloud
         run: python podcast.py
       - if: github.event_name == 'workflow_dispatch' && !inputs.drive && !inputs.cloud
@@ -59,7 +64,7 @@ jobs:
           INPUT_FOLDER: ${{ secrets.INPUT_FOLDER }}
           OUTPUT_FOLDER: ${{ secrets.OUTPUT_FOLDER }}
         run: python cloud.py --check
-      - name: Drive, Piper und MP3-Prüfung
+      - name: Drive, Qwen3-TTS und MP3-Prüfung
         if: steps.check.outputs.needed == 'true'
         env:
           CLIENT_ID: ${{ secrets.CLIENT_ID }}
