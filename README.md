@@ -39,9 +39,9 @@ Für den vollständigen manuellen Test nur „Cloud-Test“ markieren. Dieser Mo
 
 Die Redaktion läuft eigenständig auf einem Ubuntu-Runner. Sie wählt fünf Themen aus bis zu sieben Tage alten RSS- und Atom-Beiträgen von The Decoder, Heise, t3n, Bimmer Today, electrive und Elektroauto News. Neuere Meldungen, verschiedene Quellen und Themen zu KI-Agenten, BMW und Elektromobilität haben Vorrang. Der kurze Ladehinweis bezieht sich nur auf diese Feeds. Fehlende Treffer sagen nichts über die tatsächliche Zahl der Kundenprobleme aus. Die Auswahl kann vom separaten Chat-Briefing abweichen.
 
-Das quantisierte [Qwen-Modell](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF) schreibt den Dialog auf der CPU über einen temporären, nur lokal erreichbaren llama.cpp-Server. Es gibt keinen externen KI-Aufruf. Die Modellgewichte werden nach Prüfung der SHA-256-Summe zwischengespeichert. Auf dem Runner sind dafür etwa 2,1 GB Download beim ersten Start nötig. Die Recherche erhält keine Drive-Secrets. Nur öffentliche Feeds und Gewichte werden geladen. Automatische Zusammenfassungen können Fehler enthalten. Für wichtige Aussagen die Quellenliste prüfen.
+Die Redaktion übernimmt die jeweilige Schlagzeile und, sofern geeignet, einen kurzen einleitenden Satz mit Quellenangabe. Der Dialog ergänzt thematisch ausgewählte, vorformulierte Praxisbeispiele und Fragen. Diese können sich über mehrere Folgen wiederholen. Kein externes Sprachmodell und keine kostenpflichtige Schnittstelle werden benötigt. Die Recherche erhält keine Drive-Secrets. Für wichtige Aussagen die Quellenliste prüfen.
 
-Bei zu wenigen Beiträgen, unbrauchbarem Dialog, fehlgeschlagenem Download oder zu großer Abweichung von der Ziellänge bricht der Lauf ab. In Actions die fehlgeschlagene Stufe prüfen. Zur manuellen Wiederholung eines geplanten Laufs „Re-run all jobs“ wählen.
+Bei zu wenigen Beiträgen, fehlgeschlagenem Download oder zu großer Abweichung von der Ziellänge bricht der Lauf ab. In Actions die fehlgeschlagene Stufe prüfen. Zur manuellen Wiederholung eines geplanten Laufs „Re-run all jobs“ wählen.
 
 ### Eigenes Skript
 
