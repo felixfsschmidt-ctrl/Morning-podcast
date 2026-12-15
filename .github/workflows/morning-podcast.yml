@@ -1,2 +1,46 @@
-- name: ChatGPT Integration
-  uses: kxxt/chatgpt-action@v0.3
+name: Morning Podcast
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  podcast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Audio-Tools installieren
+        run: |
+          pip install piper-tts==1.3.0
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Deutsche Stimmen laden
+        run: |
+          python -m piper.download_voices de_DE-thorsten-medium
+          python -m piper.download_voices de_DE-kerstin-low
+
+      - name: Podcast erzeugen
+        run: |
+          echo "Guten Morgen Felix. Willkommen zu deinem Morning Drive Briefing." | python -m piper -m de_DE-thorsten-medium.onnx -f intro.wav
+
+          echo "Heute sprechen wir über künstliche Intelligenz, BMW und die Zukunft der Elektromobilität." | python -m piper -m de_DE-kerstin-low.onnx -f news.wav
+
+          echo "Viel Spaß beim Zuhören und einen guten Start in den Tag." | python -m piper -m de_DE-thorsten-medium.onnx -f outro.wav
+
+          ffmpeg -i intro.wav -i news.wav -i outro.wav -filter_complex "[0:a][1:a][2:a]concat=n=3:v=0:a=1[a]" -map "[a]" -codec:a libmp3lame -b:a 128k morning-podcast.mp3
+
+      - name: MP3 bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: Morning-Podcast
+          path: morning-podcast.mp3
+          retention-days: 7
