@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch, Mock
 
-from cloud import save, split_document
+from cloud import save, split_document, wait_for_script
 
 
 class CloudTests(unittest.TestCase):
@@ -13,6 +13,17 @@ class CloudTests(unittest.TestCase):
         script, refs = split_document(self.data, '2026-12-15')
         self.assertEqual(script, b'A: Hallo\nB: Guten Morgen')
         self.assertEqual(len(refs.splitlines()), 5)
+
+    @patch('cloud.time.sleep')
+    @patch('cloud.request')
+    def test_retry(self, request, sleep):
+        request.side_effect = [Mock(content=b'old'), Mock(content=self.data)]
+        self.assertEqual(wait_for_script({}, 'doc', '2026-12-15', 2),
+                         split_document(self.data, '2026-12-15'))
+        sleep.assert_called_once_with(60)
+        request.side_effect = [Mock(content=b'old')] * 2
+        with self.assertRaises(ValueError):
+            wait_for_script({}, 'doc', '2026-12-15', 2)
 
     def test_archive(self):
         combined = self.data + b'\n---ENDE---\n\n' + self.data.replace(b'Hallo', b'Alt')

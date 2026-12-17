@@ -42,6 +42,19 @@ def split_document(data, day):
     return '\n'.join(lines).encode(), '\n'.join(urls).encode()
 
 
+def wait_for_script(headers, doc, day, attempts):
+    for attempt in range(attempts):
+        data = request('GET', API + '/' + doc + '/export', headers=headers,
+                       params={'mimeType': 'text/plain'}).content
+        try:
+            return split_document(data, day)
+        except ValueError:
+            if attempt + 1 == attempts:
+                raise
+            print('Warte auf vollständige Tagesausgabe')
+            time.sleep(60)
+
+
 def run():
     token = request('POST', 'https://oauth2.googleapis.com/token', data={
         'client_id': os.environ['CLIENT_ID'], 'client_secret': os.environ['CLIENT_SECRET'],
@@ -77,9 +90,7 @@ def run():
             time.sleep(20)
         else:
             raise ValueError('Keine neue Dokumentversion innerhalb von zehn Minuten')
-    data = request('GET', API + '/' + doc + '/export', headers=headers,
-                   params={'mimeType': 'text/plain'}).content
-    script, refs = split_document(data, day)
+    script, refs = wait_for_script(headers, doc, day, 1 if manual else 16)
     script = save(headers, src, name + '.txt', 'text/plain', script)
     save(headers, src, name + '-Quellen.txt', 'text/plain', refs)
     print('Skript und Quellen verifiziert')
