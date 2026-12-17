@@ -28,3 +28,19 @@ class QwenTest(unittest.TestCase):
                 return type('Result', (), {'returncode': 0})
             with patch('podcast.subprocess.run', side_effect=fake):
                 self.assertEqual(len(synthesize('Guten Morgen', 'ryan', path, 42)), RATE*2)
+
+    def test_long_episode(self):
+        import shutil
+        from mutagen.mp3 import MP3
+        from podcast import render
+        if not shutil.which(os.getenv('FFMPEG', 'ffmpeg')):
+            self.skipTest('FFmpeg fehlt')
+        # A synthetic tone isolates the actual encoding and length check from TTS.
+        tone = bytes.fromhex('001000f0') * 12
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'episode.mp3'
+            for seconds, expected in [(540, 540.54), (620, 595)]:
+                with self.subTest(seconds=seconds), patch(
+                        'podcast.synthesize', return_value=tone * (seconds * RATE // 48)):
+                    render('A: Hallo.\nB: Morgen.', path)
+                    self.assertAlmostEqual(MP3(path).info.length, expected, delta=1)

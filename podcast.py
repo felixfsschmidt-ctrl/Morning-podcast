@@ -74,7 +74,7 @@ def render(script, target):
                 print(f'Qwen3-TTS {i}/{len(lines)}', flush=True)
             seconds = wav.getnframes() / RATE
         print(f'Rohdauer {seconds:.1f} s')
-        speed = seconds / min(464, max(315, seconds))
+        speed = seconds / min(595, max(315, seconds))
         if not 0.8 <= speed <= 1.32:
             raise ValueError('Skriptlänge anpassen, Ziel etwa 950 Wörter.')
         filters = ['highpass=f=65', 'acompressor=threshold=0.15:ratio=2:attack=15:release=180']
@@ -86,7 +86,7 @@ def render(script, target):
                         '-ar', '44100', '-b:a', '128k', target], check=True)
         duration = MP3(target).info.length
         print(f'MP3 {duration:.1f} s')
-        if not 300 <= duration <= 480:
+        if not 300 <= duration <= 600:
             raise ValueError('Laufzeit außerhalb des Zielbereichs.')
 
 
