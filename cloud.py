@@ -1,3 +1,4 @@
+from io import BytesIO
 import os
 import sys
 import time
@@ -5,6 +6,9 @@ import re
 from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
+
+from mutagen import MutagenError
+from mutagen.mp3 import MP3
 
 from drive import API, UPLOAD, find, request, render
 
@@ -55,17 +59,33 @@ def wait_for_script(headers, doc, day, attempts):
             time.sleep(60)
 
 
+def ready(headers, folder, name):
+    file_id = find(headers, folder, name)
+    if not file_id:
+        return False
+    data = request('GET', API + '/' + file_id, headers=headers,
+                   params={'alt': 'media'}).content
+    try:
+        info = MP3(BytesIO(data)).info
+    except MutagenError:
+        return False
+    return (300 <= info.length <= 600 and info.sample_rate == 44100
+            and len(data) >= info.length * 128000 / 8 * 0.99)
+
+
 def run():
+    day = datetime.now(ZoneInfo('Europe/Berlin')).date().isoformat()
+    if os.getenv('RECOVERY_ONLY') == 'true' and day != '2026-12-22':
+        return
     token = request('POST', 'https://oauth2.googleapis.com/token', data={
         'client_id': os.environ['CLIENT_ID'], 'client_secret': os.environ['CLIENT_SECRET'],
         'refresh_token': os.environ['REFRESH_TOKEN'], 'grant_type': 'refresh_token'
     }).json()['access_token']
     headers = {'Authorization': 'Bearer ' + token}
-    day = datetime.now(ZoneInfo('Europe/Berlin')).date().isoformat()
     manual = os.getenv('GITHUB_EVENT_NAME') == 'workflow_dispatch'
     name = f"Brief-Test-{os.getenv('GITHUB_RUN_ID', 'local')}-{day}" if manual else day
     src, dst = os.environ['INPUT_FOLDER'], os.environ['OUTPUT_FOLDER']
-    if find(headers, dst, name + '.mp3') and os.getenv('GITHUB_EVENT_NAME') == 'schedule':
+    if os.getenv('GITHUB_EVENT_NAME') == 'schedule' and ready(headers, dst, name + '.mp3'):
         print('Folge vorhanden')
         return
     if '--check' in sys.argv:

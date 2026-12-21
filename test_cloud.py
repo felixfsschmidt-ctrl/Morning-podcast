@@ -43,3 +43,36 @@ class CloudTests(unittest.TestCase):
         self.assertEqual(save({}, 'folder', 'file', 'text/plain', b'first'), b'first')
         with self.assertRaises(ValueError):
             save({}, 'folder', 'file', 'text/plain', b'second')
+
+    @patch('cloud.find', return_value='file')
+    @patch('cloud.request')
+    def test_existing_audio(self, request, find):
+        from cloud import ready
+        for data in (b'', b'not mp3'):
+            request.return_value = Mock(content=data)
+            self.assertFalse(ready({}, 'dst', 'day.mp3'))
+        with patch('cloud.MP3') as mp3:
+            mp3.return_value.info = Mock(length=360, sample_rate=44100)
+            request.return_value = Mock(content=bytes(360 * 16000))
+            self.assertTrue(ready({}, 'dst', 'day.mp3'))
+            request.return_value = Mock(content=bytes(1000))
+            self.assertFalse(ready({}, 'dst', 'day.mp3'))
+        request.side_effect = RuntimeError('Drive unavailable')
+        with self.assertRaises(RuntimeError):
+            ready({}, 'dst', 'day.mp3')
+
+    @patch.dict('os.environ', {'RECOVERY_ONLY': 'true'})
+    @patch('cloud.datetime')
+    @patch('cloud.request')
+    def test_recovery_date(self, request, dt):
+        from cloud import run
+        day = dt.now.return_value.date.return_value.isoformat
+        day.return_value = '2027-12-22'
+        run()
+        request.assert_not_called()
+        day.return_value = '2026-12-22'
+        with patch.dict('os.environ', dict.fromkeys(
+                ['CLIENT_ID', 'CLIENT_SECRET', 'REFRESH_TOKEN'], 'demo')):
+            request.side_effect = RuntimeError('token request')
+            with self.assertRaisesRegex(RuntimeError, 'token request'):
+                run()
