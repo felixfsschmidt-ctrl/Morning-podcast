@@ -5,6 +5,9 @@ on:
       timezone: Europe/Berlin
     - cron: '15,37,55 4,5 * * *'
       timezone: Europe/Berlin
+    # One-off recovery. The job below also checks the year.
+    - cron: '20,52 6 22 12 *'
+      timezone: Europe/Berlin
   workflow_dispatch:
     inputs:
       cloud:
@@ -69,6 +72,7 @@ jobs:
           REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
           INPUT_FOLDER: ${{ secrets.INPUT_FOLDER }}
           OUTPUT_FOLDER: ${{ secrets.OUTPUT_FOLDER }}
+          RECOVERY_ONLY: ${{ github.event.schedule == '20,52 6 22 12 *' }}
         run: python cloud.py --check
       - name: Drive, Qwen3-TTS und MP3-Prüfung
         if: steps.check.outputs.needed == 'true'
